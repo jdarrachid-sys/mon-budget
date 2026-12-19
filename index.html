@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mon Budget">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mon Budget</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--primary:#2563eb;--success:#16a34a;--danger:#dc2626;--text:#1f2937;--muted:#6b7280;--border:#e5e7eb}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+header{background:var(--primary);color:white;padding:22px 16px 18px;text-align:center}
+header h1{margin:0 0 5px;font-size:27px}header div{opacity:.9}
+nav{display:flex;overflow-x:auto;background:white;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:5}
+nav button{flex:1;min-width:105px;border:0;background:transparent;padding:15px 9px;font-size:15px;color:var(--muted);white-space:nowrap}
+nav button.active{color:var(--primary);border-bottom:3px solid var(--primary);font-weight:700}
+main{padding:16px;max-width:900px;margin:auto}
+.page{display:none}.page.active{display:block}
+.card{background:var(--card);border-radius:15px;padding:18px;margin-bottom:16px;box-shadow:0 2px 9px rgba(0,0,0,.05)}
+h2{margin:0 0 14px;font-size:20px}
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+input,select{width:100%;padding:13px;margin-top:6px;border:1px solid var(--border);border-radius:10px;font-size:16px;background:white;color:var(--text);min-height:46px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{border:0;padding:13px 17px;border-radius:10px;background:var(--primary);color:white;font-weight:700;margin-top:14px;font-size:15px;min-height:46px}
+.btn.secondary{background:#e5e7eb;color:#111827}.btn.danger{background:var(--danger)}
+.stat{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:center}
+.stat:last-child{border-bottom:0}.stat strong{font-size:16px;text-align:right}
+.positive{color:var(--success)}.negative{color:var(--danger)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}.item button{background:#fff0f0;border:0;border-radius:8px;color:var(--danger);font-size:21px;width:40px;height:40px}
+.hint{font-size:13px;color:var(--muted);line-height:1.45;margin:8px 0}
+.month-selector{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;align-items:center;margin-bottom:10px}
+.month-selector label{margin:0}.month-selector select{margin:0}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+@media(max-width:600px){.row{grid-template-columns:1fr}.month-selector{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Mon Budget</h1><div id="headerMonth"></div></header>
+<nav>
+<button class="active" data-page="dashboard">Tableau</button>
+<button data-page="revenus">Revenus</button>
+<button data-page="fixes">Fixes</button>
+<button data-page="occasionnelles">Occasionnelles</button>
+</nav>
+<main>
+<section class="page active" id="dashboard">
+<div class="card">
+<div class="month-selector"><label for="dashboardMonth">Mois affiché</label><select id="dashboardMonth"></select></div>
+<div class="stat"><span>Solde actuel</span><strong id="soldeActuel"></strong></div>
+<div class="stat"><span>Revenu du mois</span><strong id="revenuMois"></strong></div>
+<div class="stat"><span>Dépenses fixes</span><strong id="depensesFixes"></strong></div>
+<div class="stat"><span>Dépenses occasionnelles</span><strong id="depensesOcc"></strong></div>
+<div class="stat"><span>Solde prévu du mois</span><strong id="soldeMois"></strong></div>
+</div>
+<div class="card"><h2>Prévision annuelle</h2>
+<div class="stat"><span>Total revenus</span><strong id="totalRevenusAnnee"></strong></div>
+<div class="stat"><span>Total dépenses fixes</span><strong id="totalFixesAnnee"></strong></div>
+<div class="stat"><span>Total dépenses occasionnelles</span><strong id="totalOccAnnee"></strong></div>
+<div class="stat"><span>Épargne prévue</span><strong id="epargneAnnuelle"></strong></div>
+</div></section>
+<section class="page" id="revenus">
+<div class="card"><h2>Situation actuelle</h2>
+<label for="soldeActuelInput">Solde actuel</label><input type="number" id="soldeActuelInput" step="0.01" inputmode="decimal">
+<label for="devise">Devise</label><select id="devise"><option value="DH">DH</option><option value="€">€</option><option value="$">$</option><option value="£">£</option></select>
+<label for="treizieme">Treizième mois</label><input type="number" id="treizieme" step="0.01" inputmode="decimal">
+<label for="moisTreizieme">Mois de versement du 13ᵉ mois</label><select id="moisTreizieme"></select>
+<button class="btn" id="saveBase">Enregistrer</button>
+</div>
+<div class="card"><h2>Ajustement du salaire</h2><p class="hint">Indique le nouveau salaire et le mois à partir duquel il s’applique. Les mois antérieurs restent avec l’ancien salaire.</p>
+<div class="row"><div><label for="nouveauSalaire">Nouveau salaire mensuel</label><input type="number" id="nouveauSalaire" step="0.01" inputmode="decimal"></div>
+<div><label for="moisAugmentation">Applicable à partir de</label><select id="moisAugmentation"></select></div></div>
+<button class="btn" id="addRaise">Appliquer</button>
+</div>
+<div class="card"><h2>Historique des salaires</h2><div id="listeSalaires"></div></div>
+</section>
+<section class="page" id="fixes">
+<div class="card"><h2>Dépenses fixes mensuelles</h2>
+<label for="fixeNom">Libellé</label><input type="text" id="fixeNom" placeholder="Loyer, assurance, abonnement...">
+<label for="fixeMontant">Montant mensuel</label><input type="number" id="fixeMontant" step="0.01" inputmode="decimal">
+<button class="btn" id="addFixed">Ajouter</button></div>
+<div class="card"><h2>Liste</h2><div id="listeFixes"></div></div>
+</section>
+<section class="page" id="occasionnelles">
+<div class="card"><h2>Dépenses occasionnelles</h2>
+<label for="moisOcc">Mois</label><select id="moisOcc"></select>
+<label for="occNom">Libellé</label><input type="text" id="occNom" placeholder="Réparation, voyage, achat...">
+<label for="occMontant">Montant</label><input type="number" id="occMontant" step="0.01" inputmode="decimal">
+<button class="btn" id="addOcc">Ajouter</button></div>
+<div class="card"><h2>Dépenses du mois</h2><div id="listeOcc"></div></div>
+</section>
+</main>
+<script>
+"use strict";
+const moisNoms=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const defaultData={soldeActuel:0,devise:"DH",treizieme:0,moisTreizieme:11,salaires:[{mois:0,montant:0}],fixes:[],occasionnelles:[]};
+function loadData(){try{const saved=JSON.parse(localStorage.getItem("budgetData"));return saved?{...defaultData,...saved}:structuredClone(defaultData)}catch(e){return structuredClone(defaultData)}}
+let data=loadData();
+function save(){localStorage.setItem("budgetData",JSON.stringify(data));render()}
+function fillMonthSelect(id,selected){const el=document.getElementById(id);el.innerHTML="";moisNoms.forEach((name,i)=>{const o=document.createElement("option");o.value=i;o.textContent=name;el.appendChild(o)});el.value=String(selected)}
+function formatMoney(value){return Number(value||0).toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+data.devise}
+function getSalaireMois(month){let salary=0;[...data.salaires].sort((a,b)=>a.mois-b.mois).forEach(s=>{if(Number(s.mois)<=month)salary=Number(s.montant)});return salary}
+function getRevenuMois(month){return getSalaireMois(month)+(month===Number(data.moisTreizieme)?Number(data.treizieme||0):0)}
+function getTotalFixes(){return data.fixes.reduce((sum,x)=>sum+Number(x.montant||0),0)}
+function getOccMois(month){return data.occasionnelles.filter(x=>Number(x.mois)===month).reduce((sum,x)=>sum+Number(x.montant||0),0)}
+function setAmountClass(el,value){el.className=value>=0?"positive":"negative"}
+function renderDashboard(){
+ const month=Number(document.getElementById("dashboardMonth").value||0),income=getRevenuMois(month),fixed=getTotalFixes(),occ=getOccMois(month),balance=income-fixed-occ;
+ document.getElementById("soldeActuel").textContent=formatMoney(data.soldeActuel);
+ document.getElementById("revenuMois").textContent=formatMoney(income);
+ document.getElementById("depensesFixes").textContent=formatMoney(fixed);
+ document.getElementById("depensesOcc").textContent=formatMoney(occ);
+ const balanceEl=document.getElementById("soldeMois");balanceEl.textContent=formatMoney(balance);setAmountClass(balanceEl,balance);
+ let incomes=0,occasional=0;for(let i=0;i<12;i++){incomes+=getRevenuMois(i);occasional+=getOccMois(i)}
+ const fixedYear=fixed*12,saving=incomes-fixedYear-occasional;
+ document.getElementById("totalRevenusAnnee").textContent=formatMoney(incomes);
+ document.getElementById("totalFixesAnnee").textContent=formatMoney(fixedYear);
+ document.getElementById("totalOccAnnee").textContent=formatMoney(occasional);
+ const savingEl=document.getElementById("epargneAnnuelle");savingEl.textContent=formatMoney(saving);setAmountClass(savingEl,saving);
+}
+function makeItem(container,main,sub,onDelete){const div=document.createElement("div");div.className="item";const content=document.createElement("div");const strong=document.createElement("strong");strong.textContent=main;const detail=document.createElement("div");detail.textContent=sub;content.append(strong,detail);const btn=document.createElement("button");btn.type="button";btn.textContent="×";btn.setAttribute("aria-label","Supprimer");btn.addEventListener("click",onDelete);div.append(content,btn);container.appendChild(div)}
+function renderRevenus(){
+ document.getElementById("soldeActuelInput").value=data.soldeActuel;document.getElementById("devise").value=data.devise;document.getElementById("treizieme").value=data.treizieme;document.getElementById("moisTreizieme").value=data.moisTreizieme;
+ const list=document.getElementById("listeSalaires");list.innerHTML="";
+ [...data.salaires].sort((a,b)=>a.mois-b.mois).forEach((s)=>makeItem(list,moisNoms[s.mois],formatMoney(s.montant),()=>{if(data.salaires.length===1){alert("Conservez au moins une ligne de salaire.");return}data.salaires=data.salaires.filter(x=>x!==s);save()}));
+ if(!data.salaires.length)list.innerHTML='<p class="empty">Aucun salaire enregistré.</p>';
+}
+function renderFixes(){const list=document.getElementById("listeFixes");list.innerHTML="";data.fixes.forEach((x,i)=>makeItem(list,x.nom,formatMoney(x.montant)+" / mois",()=>{data.fixes.splice(i,1);save()}));if(!data.fixes.length)list.innerHTML='<p class="empty">Aucune dépense fixe enregistrée.</p>'}
+function renderOcc(){const month=Number(document.getElementById("moisOcc").value||0),list=document.getElementById("listeOcc");list.innerHTML="";const items=data.occasionnelles.map((x,i)=>({...x,index:i})).filter(x=>Number(x.mois)===month);items.forEach(x=>makeItem(list,x.nom,formatMoney(x.montant),()=>{data.occasionnelles.splice(x.index,1);save()}));if(!items.length)list.innerHTML='<p class="empty">Aucune dépense occasionnelle.</p>'}
+function render(){renderDashboard();renderRevenus();renderFixes();renderOcc()}
+document.querySelectorAll("nav button").forEach(btn=>btn.addEventListener("click",()=>{document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b===btn));document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===btn.dataset.page))}));
+document.getElementById("dashboardMonth").addEventListener("change",renderDashboard);
+document.getElementById("moisOcc").addEventListener("change",renderOcc);
+document.getElementById("saveBase").addEventListener("click",()=>{data.soldeActuel=Number(document.getElementById("soldeActuelInput").value||0);data.devise=document.getElementById("devise").value;data.treizieme=Number(document.getElementById("treizieme").value||0);data.moisTreizieme=Number(document.getElementById("moisTreizieme").value);save();alert("Situation enregistrée.")});
+document.getElementById("addRaise").addEventListener("click",()=>{const amount=Number(document.getElementById("nouveauSalaire").value||0),month=Number(document.getElementById("moisAugmentation").value);if(amount<=0){alert("Entrez un montant valide.");return}data.salaires=data.salaires.filter(s=>Number(s.mois)!==month);data.salaires.push({mois:month,montant:amount});data.salaires.sort((a,b)=>a.mois-b.mois);document.getElementById("nouveauSalaire").value="";save()});
+document.getElementById("addFixed").addEventListener("click",()=>{const name=document.getElementById("fixeNom").value.trim(),amount=Number(document.getElementById("fixeMontant").value||0);if(!name||amount<=0){alert("Remplissez correctement le libellé et le montant.");return}data.fixes.push({nom:name,montant:amount});document.getElementById("fixeNom").value="";document.getElementById("fixeMontant").value="";save()});
+document.getElementById("addOcc").addEventListener("click",()=>{const month=Number(document.getElementById("moisOcc").value),name=document.getElementById("occNom").value.trim(),amount=Number(document.getElementById("occMontant").value||0);if(!name||amount<=0){alert("Remplissez correctement le libellé et le montant.");return}data.occasionnelles.push({mois:month,nom:name,montant:amount});document.getElementById("occNom").value="";document.getElementById("occMontant").value="";save()});
+const currentMonth=new Date().getMonth();
+["dashboardMonth","moisTreizieme","moisAugmentation","moisOcc"].forEach(id=>fillMonthSelect(id,currentMonth));
+document.getElementById("moisTreizieme").value=String(data.moisTreizieme);
+document.getElementById("headerMonth").textContent=new Date().toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+render();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body>
+</html>

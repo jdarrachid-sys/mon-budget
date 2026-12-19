@@ -1,0 +1,20 @@
+MON BUDGET — version Safari / iPad
+
+CONTENU
+- index.html : application complète
+- manifest.webmanifest + icônes : installation comme app web
+- sw.js : cache hors ligne après le premier chargement
+
+UTILISATION SUR IPAD
+1. Pour tester : ouvrez index.html dans Safari (ou transférez le dossier sur un hébergement web).
+2. Pour avoir une vraie icône sur l’écran d’accueil et le mode application :
+   - publiez TOUS les fichiers de ce dossier sur un hébergement HTTPS ;
+   - ouvrez l’adresse HTTPS dans Safari sur l’iPad ;
+   - touchez Partager > Sur l’écran d’accueil > Ajouter.
+3. Ouvrez ensuite l’icône « Mon Budget ». Après le premier chargement, l’application peut fonctionner hors ligne.
+
+IMPORTANT
+- Les données sont conservées localement dans le stockage du navigateur de l’iPad.
+- Elles ne sont pas synchronisées automatiquement entre appareils. Évitez d’effacer les données de Safari si vous voulez les conserver.
+- Faites régulièrement une sauvegarde séparée de vos données si elles sont importantes.
+- Le tableau annuel correspond à janvier–décembre et ne gère pas plusieurs années distinctes.
